@@ -3,12 +3,13 @@
 **Building the Next Generation of AI Engineers**  
 *Cloud • Machine Learning • Agentic AI • Data Engineering*
 
-- **Author:** Pranay Oberoi (`pranay.oberoi01@sarasai.org`)
-- **Section:** 5A/5B
+- **Name:** Pranay Oberoi (`pranay.oberoi01@sarasai.org`)
+- **Roll No:** `2410998563`
+- **Section:** `5B`
+- **Department:** Computer Science and Engineering — Specialization in Artificial Intelligence and Future Technologies (AIFT)
+- **Batch:** `2024–2028`
+- **Program:** Saras AI Engineering Program (PBL External Evaluation)
 - **Repository:** [https://github.com/pranayoberoi006/Saras-AI-PBL](https://github.com/pranayoberoi006/Saras-AI-PBL)
-- **Deliverables:**
-  - 📊 Presentation Deck: [`Saras_AI_PBL_Presentation.pptx`](Saras_AI_PBL_Presentation.pptx) (12 slides)
-  - 📄 Formal Project Report: [`Saras_AI_PBL_Project_Report.pdf`](Saras_AI_PBL_Project_Report.pdf)
 
 ---
 

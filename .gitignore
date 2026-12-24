@@ -27,3 +27,8 @@ desktop.ini
 # Temporary build files
 _assets_tmp/
 *.log
+
+# Presentation & Report deliverables (kept locally only)
+*.pptx
+*.pdf
+
