@@ -1,0 +1,6 @@
+# Optional upgrades -- install only what you want to switch on (see README)
+sentence-transformers>=2.7   # AIE_EMBEDDER=sbert      (semantic text embeddings)
+faiss-cpu>=1.8               # AIE_VECTOR_STORE=faiss  (fast vector search)
+chromadb>=0.5                # AIE_VECTOR_STORE=chroma (persistent vector DB)
+transformers>=4.40           # AIE_CAPTIONER=blip      (neural image captions)
+torch>=2.2                   #   (needed by sentence-transformers / transformers)

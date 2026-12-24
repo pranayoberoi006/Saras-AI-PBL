@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lightbench - search and edit your images</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Lightbench</h1>
+  <form id="searchForm" class="search" role="search">
+    <input id="q" type="search" placeholder="Describe what you are looking for: sunset, mountain, green trees" autocomplete="off" aria-label="Search images">
+    <button type="submit">Search</button>
+  </form>
+  <label class="upload">
+    <input id="fileInput" type="file" accept="image/*" multiple hidden>
+    Upload images
+  </label>
+</header>
+
+<main class="layout">
+  <section aria-labelledby="libTitle">
+    <div class="bar">
+      <h2 id="libTitle">Library</h2>
+      <span id="status" class="muted" role="status"></span>
+      <button id="clearSearch" class="link" hidden>Show everything</button>
+    </div>
+    <div id="grid" class="grid"></div>
+    <p id="empty" class="empty" hidden></p>
+  </section>
+
+  <aside id="editor" class="editor" aria-live="polite"></aside>
+</main>
+
+<div id="drop" class="drop" hidden>Drop images to upload</div>
+<div id="toast" class="toast" role="alert" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
