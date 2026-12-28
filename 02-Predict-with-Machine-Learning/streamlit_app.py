@@ -17,6 +17,21 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+
+RAW_FEATURES = [
+    "SeniorCitizen",
+    "tenure_robust",
+    "MonthlyCharges_robust",
+    "TotalCharges_robust",
+    "InternetService_ordinal",
+    "avg_monthly_spend",
+    "contract_length_months",
+    "num_addon_services",
+    "Contract",
+    "PaymentMethod",
+]
 
 ROOT = Path(__file__).resolve().parent
 MODEL_PATH = ROOT / "model" / "churn_model.pkl"
@@ -55,11 +70,44 @@ st.markdown(
 )
 
 
+def _train_fresh_model():
+    """Retrain RandomForestClassifier on gold dataset using model/train_model.py logic."""
+    df = pd.read_csv(DATA_PATH)
+    X = df[RAW_FEATURES].copy()
+    X = pd.get_dummies(X, columns=["Contract", "PaymentMethod"], drop_first=True)
+    y = (df["Churn"] == "Yes").astype(int)
+
+    X_train, _X_test, y_train, _y_test = train_test_split(
+        X, y, test_size=0.25, random_state=42
+    )
+    model = RandomForestClassifier(n_estimators=100, max_depth=5, random_state=42)
+    model.fit(X_train, y_train)
+    feature_columns = list(X.columns)
+
+    try:
+        MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+        joblib.dump(model, MODEL_PATH)
+        FEATURES_PATH.write_text(json.dumps(feature_columns, indent=2), encoding="utf-8")
+    except OSError:
+        # Read-only cloud filesystems still return the freshly trained in-memory model.
+        pass
+
+    return model, feature_columns
+
+
 @st.cache_resource
 def load_artifacts():
-    model = joblib.load(MODEL_PATH)
-    feature_columns = json.loads(FEATURES_PATH.read_text(encoding="utf-8"))
-    return model, feature_columns
+    try:
+        if MODEL_PATH.exists() and FEATURES_PATH.exists():
+            model = joblib.load(MODEL_PATH)
+            feature_columns = json.loads(FEATURES_PATH.read_text(encoding="utf-8"))
+            # Verify loaded estimator can execute safely on the current sklearn runtime
+            _probe = pd.DataFrame([{c: 0.0 for c in feature_columns}], columns=feature_columns)
+            model.predict_proba(_probe)
+            return model, feature_columns
+    except Exception:
+        pass
+    return _train_fresh_model()
 
 
 @st.cache_data
