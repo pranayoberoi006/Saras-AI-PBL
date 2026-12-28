@@ -51,8 +51,14 @@ st.markdown(
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
     .stApp {
-        background: var(--bg);
-        color: var(--ink);
+        background: var(--bg) !important;
+        color: var(--ink) !important;
+    }
+    [data-testid="stHeader"] {
+        background: var(--bg) !important;
+    }
+    [data-testid="stToolbar"] * {
+        color: var(--muted) !important;
     }
     .block-container {
         padding-top: 1.5rem !important;
@@ -62,6 +68,76 @@ st.markdown(
     h1, h2, h3 {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
         letter-spacing: -0.02em;
+    }
+
+    /* Force crisp dark text on light main canvas even when Streamlit runs in Dark Mode */
+    [data-testid="stMain"] h1,
+    [data-testid="stMain"] h2,
+    [data-testid="stMain"] h3,
+    [data-testid="stMain"] h4,
+    [data-testid="stMain"] h5,
+    [data-testid="stMain"] p,
+    [data-testid="stMain"] label,
+    [data-testid="stMain"] li,
+    [data-testid="stMain"] [data-testid="stWidgetLabel"] p,
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] li {
+        color: #0f172a;
+    }
+    [data-testid="stMain"] [data-testid="stCaptionContainer"],
+    [data-testid="stMain"] [data-testid="stCaptionContainer"] p {
+        color: #475569 !important;
+    }
+    /* Keep white text inside dark hero banner & pills */
+    .geo-hero h1, .geo-hero p, .geo-hero b, .geo-hero .pill {
+        color: #f8fafc !important;
+    }
+    .geo-hero p {
+        color: #e2e8f0 !important;
+    }
+    /* White cards & readable inputs/buttons on light canvas */
+    [data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #ffffff !important;
+        border-color: #e2e8f0 !important;
+        border-radius: 12px !important;
+    }
+    [data-testid="stMain"] [data-baseweb="input"],
+    [data-testid="stMain"] [data-baseweb="base-input"],
+    [data-testid="stMain"] [data-baseweb="select"] > div {
+        background-color: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        color: #0f172a !important;
+    }
+    [data-testid="stMain"] [data-baseweb="input"] input,
+    [data-testid="stMain"] [data-baseweb="select"] span,
+    [data-testid="stMain"] [data-baseweb="select"] div {
+        color: #0f172a !important;
+    }
+    [data-testid="stMain"] div.stButton > button,
+    [data-testid="stMain"] .stDownloadButton > button {
+        background-color: #0b1220 !important;
+        color: #ffffff !important;
+        border: 1px solid #0b1220 !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stMain"] div.stButton > button *,
+    [data-testid="stMain"] .stDownloadButton > button * {
+        color: #ffffff !important;
+    }
+    [data-testid="stMain"] div.stButton > button:hover,
+    [data-testid="stMain"] .stDownloadButton > button:hover {
+        background-color: #d97706 !important;
+        border-color: #d97706 !important;
+    }
+    /* Sidebar select box stays dark & readable */
+    [data-testid="stSidebar"] [data-baseweb="select"] > div {
+        background: #172033 !important;
+        border-color: #26334d !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stTickBarMin"],
+    [data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stTickBarMax"] {
+        color: #94a3b8 !important;
     }
 
     /* Sidebar */
@@ -245,6 +321,21 @@ st.markdown(
 )
 
 
+def style_plot(fig, height: int = 350, showlegend: bool = True):
+    fig.update_layout(
+        height=height,
+        showlegend=showlegend,
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
+        font=dict(family="Inter, sans-serif", color="#0f172a", size=12),
+        title_font=dict(family="Plus Jakarta Sans, sans-serif", color="#0f172a", size=15),
+        legend=dict(font=dict(color="#334155")),
+        xaxis=dict(color="#334155", tickfont=dict(color="#334155"), title_font=dict(color="#0f172a"), gridcolor="#e2e8f0"),
+        yaxis=dict(color="#334155", tickfont=dict(color="#334155"), title_font=dict(color="#0f172a"), gridcolor="#e2e8f0"),
+    )
+    return fig
+
+
 def kpi_html(label: str, value: str, sub: str, accent: str) -> str:
     return (
         f'<div class="kpi-card" style="--card-accent:{accent};">'
@@ -410,7 +501,8 @@ def main():
                     title="Magnitude Distribution by Severity Class",
                     color_discrete_sequence=px.colors.qualitative.Bold,
                 )
-                fig_mag.update_layout(height=350, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#ffffff", legend_title_text="Class")
+                style_plot(fig_mag, height=350)
+                fig_mag.update_layout(legend_title_text="Class")
                 st.plotly_chart(fig_mag, use_container_width=True)
         with c2:
             with st.container(border=True):
@@ -427,7 +519,8 @@ def main():
                     color_continuous_scale="YlOrRd",
                     text_auto=True,
                 )
-                fig_reg.update_layout(height=350, coloraxis_showscale=False, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#ffffff")
+                style_plot(fig_reg, height=350, showlegend=False)
+                fig_reg.update_layout(coloraxis_showscale=False)
                 st.plotly_chart(fig_reg, use_container_width=True)
 
         c3, c4 = st.columns([1.4, 1.0], gap="large")
@@ -440,7 +533,7 @@ def main():
                     text_auto=True,
                     color_discrete_sequence=["#0b1220", "#ea580c", "#f59e0b", "#2563eb"],
                 )
-                fig_day.update_layout(showlegend=False, height=310, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#ffffff")
+                style_plot(fig_day, height=310, showlegend=False)
                 st.plotly_chart(fig_day, use_container_width=True)
         with c4:
             with st.container(border=True):
@@ -450,7 +543,12 @@ def main():
                     hole=0.52,
                     color_discrete_sequence=["#fbbf24", "#f97316", "#ea580c", "#dc2626", "#7c2d12"],
                 )
-                fig_cls.update_layout(height=310, paper_bgcolor="rgba(0,0,0,0)")
+                fig_cls.update_layout(
+                    height=310, paper_bgcolor="#ffffff",
+                    font=dict(family="Inter, sans-serif", color="#0f172a"),
+                    title_font=dict(family="Plus Jakarta Sans, sans-serif", color="#0f172a", size=15),
+                    legend=dict(font=dict(color="#334155")),
+                )
                 st.plotly_chart(fig_cls, use_container_width=True)
 
     # ── TAB 2: WEATHER AT EPICENTER ───────────────────────────────────────────
@@ -471,7 +569,12 @@ def main():
                         title="Weather Conditions at Epicenter", hole=0.48,
                         color_discrete_sequence=px.colors.qualitative.Set2,
                     )
-                    fig_wcat.update_layout(height=350, paper_bgcolor="rgba(0,0,0,0)")
+                    fig_wcat.update_layout(
+                        height=350, paper_bgcolor="#ffffff",
+                        font=dict(family="Inter, sans-serif", color="#0f172a"),
+                        title_font=dict(family="Plus Jakarta Sans, sans-serif", color="#0f172a", size=15),
+                        legend=dict(font=dict(color="#334155")),
+                    )
                     st.plotly_chart(fig_wcat, use_container_width=True)
             with wc2:
                 with st.container(border=True):
@@ -481,7 +584,7 @@ def main():
                         hover_data=["region_name", "depth_km", "weather_condition"],
                         title="Magnitude vs. Temperature at Epicenter",
                     )
-                    fig_scatter.update_layout(height=350, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#ffffff")
+                    style_plot(fig_scatter, height=350)
                     st.plotly_chart(fig_scatter, use_container_width=True)
 
             with st.container(border=True):
@@ -492,7 +595,7 @@ def main():
                     color_continuous_scale="Turbo",
                     title="Humidity vs. Wind Speed (Colored by Temperature °C)",
                 )
-                fig_hum.update_layout(height=300, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#ffffff")
+                style_plot(fig_hum, height=300)
                 st.plotly_chart(fig_hum, use_container_width=True)
 
     # ── TAB 3: INTERACTIVE MAP ────────────────────────────────────────────────
@@ -521,7 +624,12 @@ def main():
                     showcountries=True, countrycolor="#94a3b8",
                     showcoastlines=True, coastlinecolor="#64748b",
                 )
-                fig_map.update_layout(height=490, margin=dict(l=0, r=0, t=42, b=0), paper_bgcolor="rgba(0,0,0,0)")
+                fig_map.update_layout(
+                    height=490, margin=dict(l=0, r=0, t=42, b=0),
+                    paper_bgcolor="#ffffff",
+                    font=dict(family="Inter, sans-serif", color="#0f172a"),
+                    title_font=dict(family="Plus Jakarta Sans, sans-serif", color="#0f172a", size=15),
+                )
                 st.plotly_chart(fig_map, use_container_width=True)
 
             st.markdown("##### Top 5 Strongest Events in Current View")

@@ -67,8 +67,14 @@ st.markdown(
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
     .stApp {
-        background: var(--bg);
-        color: var(--ink);
+        background: var(--bg) !important;
+        color: var(--ink) !important;
+    }
+    [data-testid="stHeader"] {
+        background: var(--bg) !important;
+    }
+    [data-testid="stToolbar"] * {
+        color: var(--muted) !important;
     }
     .block-container {
         padding-top: 1.5rem !important;
@@ -78,6 +84,104 @@ st.markdown(
     h1, h2, h3 {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
         letter-spacing: -0.02em;
+    }
+
+    /* Force crisp dark text on light main canvas even when Streamlit runs in Dark Mode */
+    [data-testid="stMain"] h1,
+    [data-testid="stMain"] h2,
+    [data-testid="stMain"] h3,
+    [data-testid="stMain"] h4,
+    [data-testid="stMain"] p,
+    [data-testid="stMain"] label,
+    [data-testid="stMain"] li,
+    [data-testid="stMain"] [data-testid="stWidgetLabel"] p,
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] li {
+        color: #0f172a;
+    }
+    [data-testid="stMain"] [data-testid="stCaptionContainer"],
+    [data-testid="stMain"] [data-testid="stCaptionContainer"] p {
+        color: #475569 !important;
+    }
+    /* Keep white text inside dark hero banner & badges */
+    .hero-card h1, .hero-card p, .hero-card b, .hero-card .pill {
+        color: #f8fafc !important;
+    }
+    .hero-card p {
+        color: #cbd5e1 !important;
+    }
+    .risk-badge {
+        color: #ffffff !important;
+    }
+    /* Inputs, selects, number inputs, file uploader on light canvas */
+    [data-testid="stMain"] [data-baseweb="input"],
+    [data-testid="stMain"] [data-baseweb="base-input"],
+    [data-testid="stMain"] [data-baseweb="select"] > div {
+        background-color: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        color: #0f172a !important;
+    }
+    [data-testid="stMain"] [data-baseweb="input"] input,
+    [data-testid="stMain"] [data-baseweb="select"] span,
+    [data-testid="stMain"] [data-baseweb="select"] div {
+        color: #0f172a !important;
+    }
+    [data-testid="stMain"] [data-baseweb="select"] svg {
+        fill: #334155 !important;
+    }
+    [data-testid="stMain"] [data-testid="stNumberInputStepDown"],
+    [data-testid="stMain"] [data-testid="stNumberInputStepUp"] {
+        background-color: #f1f5f9 !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+    }
+    [data-testid="stMain"] [data-testid="stFileUploaderDropzone"] {
+        background-color: #ffffff !important;
+        border: 1.5px dashed #94a3b8 !important;
+        color: #0f172a !important;
+    }
+    [data-testid="stMain"] [data-testid="stFileUploaderDropzone"] * {
+        color: #334155 !important;
+    }
+    [data-testid="stMain"] [data-testid="stFileUploaderDropzone"] button {
+        background-color: #0f172a !important;
+        color: #ffffff !important;
+        border: none !important;
+    }
+    [data-testid="stMain"] [data-testid="stFileUploaderDropzone"] button * {
+        color: #ffffff !important;
+    }
+    [data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #ffffff !important;
+        border-color: #e2e8f0 !important;
+        border-radius: 12px !important;
+    }
+    [data-testid="stMain"] div.stButton > button,
+    [data-testid="stMain"] .stDownloadButton > button {
+        background-color: #0f172a !important;
+        color: #ffffff !important;
+        border: 1px solid #0f172a !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stMain"] div.stButton > button *,
+    [data-testid="stMain"] .stDownloadButton > button * {
+        color: #ffffff !important;
+    }
+    [data-testid="stMain"] div.stButton > button:hover,
+    [data-testid="stMain"] .stDownloadButton > button:hover {
+        background-color: #0e7490 !important;
+        border-color: #0e7490 !important;
+    }
+    /* Slider value ticks readable */
+    [data-testid="stMain"] [data-testid="stSlider"] [data-testid="stTickBarMin"],
+    [data-testid="stMain"] [data-testid="stSlider"] [data-testid="stTickBarMax"] {
+        color: #475569 !important;
+    }
+    /* Sidebar inputs stay readable on dark sidebar */
+    [data-testid="stSidebar"] [data-baseweb="select"] > div {
+        background: #1e293b !important;
+        border-color: #334155 !important;
     }
 
     /* Sidebar polish */
@@ -406,6 +510,21 @@ def encode_customer_row(
     return pd.DataFrame([row], columns=feature_columns)
 
 
+def style_plot(fig, height: int = 340, showlegend: bool = True):
+    fig.update_layout(
+        height=height,
+        showlegend=showlegend,
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
+        font=dict(family="Inter, sans-serif", color="#0f172a", size=12),
+        title_font=dict(family="Plus Jakarta Sans, sans-serif", color="#0f172a", size=15),
+        legend=dict(font=dict(color="#334155")),
+        xaxis=dict(color="#334155", tickfont=dict(color="#334155"), title_font=dict(color="#0f172a"), gridcolor="#e2e8f0"),
+        yaxis=dict(color="#334155", tickfont=dict(color="#334155"), title_font=dict(color="#0f172a"), gridcolor="#e2e8f0"),
+    )
+    return fig
+
+
 def kpi_html(label: str, value: str, sub: str, accent: str) -> str:
     return (
         f'<div class="kpi-card" style="--accent:{accent};">'
@@ -656,8 +775,9 @@ def main():
                     title="Batch Churn Probability Distribution (%)",
                     labels={"churn_probability": "Churn Probability (%)"},
                 )
-                fig_dist.add_vline(x=threshold * 100, line_dash="dash", line_color="#0f172a", annotation_text="Threshold")
-                fig_dist.update_layout(height=280, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#ffffff", margin=dict(l=20, r=20, t=44, b=20))
+                fig_dist.add_vline(x=threshold * 100, line_dash="dash", line_color="#0f172a", annotation_text="Threshold", annotation_font_color="#0f172a")
+                style_plot(fig_dist, height=280)
+                fig_dist.update_layout(margin=dict(l=20, r=20, t=44, b=20))
                 st.plotly_chart(fig_dist, use_container_width=True)
 
                 st.dataframe(
@@ -702,7 +822,7 @@ def main():
                     text_auto=".1f",
                     color_discrete_sequence=["#dc2626", "#f59e0b", "#059669"],
                 )
-                fig_c.update_layout(showlegend=False, height=340, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#ffffff")
+                style_plot(fig_c, height=340, showlegend=False)
                 st.plotly_chart(fig_c, use_container_width=True)
 
         with i2:
@@ -716,7 +836,8 @@ def main():
                         title="Top 10 Random Forest Feature Importances",
                         color="Importance", color_continuous_scale="Teal",
                     )
-                    fig_fi.update_layout(height=340, coloraxis_showscale=False, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#ffffff")
+                    style_plot(fig_fi, height=340, showlegend=False)
+                    fig_fi.update_layout(coloraxis_showscale=False)
                     st.plotly_chart(fig_fi, use_container_width=True)
 
         if "MonthlyCharges" in df_ref.columns and "tenure" in df_ref.columns:
@@ -729,7 +850,7 @@ def main():
                         color_discrete_map={"Yes": "#dc2626", "No": "#0e7490"},
                         opacity=0.72,
                     )
-                    fig_ten.update_layout(height=310, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#ffffff")
+                    style_plot(fig_ten, height=310)
                     st.plotly_chart(fig_ten, use_container_width=True)
             with i4:
                 with st.container(border=True):
@@ -738,7 +859,7 @@ def main():
                         title="Monthly Charges Spread by Churn Status",
                         color_discrete_map={"Yes": "#dc2626", "No": "#0e7490"},
                     )
-                    fig_mc.update_layout(height=310, showlegend=False, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#ffffff")
+                    style_plot(fig_mc, height=310, showlegend=False)
                     st.plotly_chart(fig_mc, use_container_width=True)
 
     st.markdown(
