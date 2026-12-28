@@ -276,6 +276,74 @@ st.markdown("""
     :focus-visible { outline: 2px solid var(--safelight); outline-offset: 2px; }
     ::selection { background: rgba(232, 163, 61, 0.35); color: #fff; }
 
+    /* Studio Hero Header */
+    .studio-hero {
+        background: linear-gradient(125deg, #1e2126 0%, #24221d 60%, #2e2618 100%);
+        border: 1px solid var(--hairline);
+        border-left: 4px solid var(--safelight);
+        border-radius: 14px;
+        padding: 1.35rem 1.75rem;
+        margin-bottom: 1.15rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.65);
+    }
+    .studio-hero h1 {
+        margin: 0 !important;
+        font-size: 1.8rem !important;
+        line-height: 1.15 !important;
+        color: var(--text) !important;
+    }
+    .studio-hero p {
+        margin: 0.35rem 0 0 0 !important;
+        color: var(--muted) !important;
+        font-size: 0.9rem !important;
+    }
+    .studio-pills {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .studio-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.32rem 0.78rem;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 600;
+        background: rgba(232, 163, 61, 0.12);
+        border: 1px solid rgba(232, 163, 61, 0.35);
+        color: var(--safelight);
+    }
+    .studio-pill-muted {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--hairline);
+        color: var(--text);
+    }
+    .studio-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #34d399;
+        display: inline-block;
+    }
+    .studio-footer {
+        margin-top: 2.2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--hairline);
+        font-size: 0.8rem;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
     /* Scrollbars */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: var(--graphite); }
@@ -394,7 +462,25 @@ with st.sidebar:
             st.rerun()
 
 
-# --- 6. Main Application Tabs ---
+# --- 6. Studio Hero Header & Main Application Tabs ---
+_embed_dim = 3072 if GEMINI_API_KEY else (1536 if OPENAI_API_KEY else 384)
+st.markdown(
+    f"""
+    <div class="studio-hero">
+        <div>
+            <h1>✨ AetherLens AI Studio</h1>
+            <p>Multimodal semantic image search &amp; non-destructive AI editing studio • <b>Pranay Oberoi</b> (Roll No: 2410998563 | Sec 5B | CSE–AIFT)</p>
+        </div>
+        <div class="studio-pills">
+            <span class="studio-pill studio-pill-muted"><span class="studio-dot"></span>{vector_store.backend_type.upper()} Active</span>
+            <span class="studio-pill">{_embed_dim}d Embeddings</span>
+            <span class="studio-pill studio-pill-muted">{stats.total_images} Assets • {stats.total_versions} Versions</span>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
 tab_search, tab_studio, tab_upload, tab_diagnostics, tab_architecture = st.tabs([
     "🔍 Natural Language Search & Library",
     "🎨 AI Image Studio & Version Tracker",
@@ -986,5 +1072,12 @@ graph TD
         4. Start Command: `streamlit run app.py --server.port $PORT --server.address 0.0.0.0`
         """)
 
-    st.divider()
-    st.caption("✨ AetherLens AI Studio — Built with Streamlit, ChromaDB, FAISS, and Multimodal Generative AI.")    
+    st.markdown(
+        """
+        <div class="studio-footer">
+            <span><b>AetherLens AI Studio</b> • Project Based Learning - I (24CFT0202)</span>
+            <span>Pranay Oberoi • Roll No: 2410998563 • Section: 5B • CSE–AIFT</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
