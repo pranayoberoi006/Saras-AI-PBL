@@ -1,5 +1,5 @@
+streamlit>=1.36.0
+plotly>=5.22.0
 pandas>=2.0
 requests>=2.31
-# Optional for production orchestration & distributed processing:
-# pyspark>=3.5
-# apache-airflow>=2.8
+pytest>=7.0

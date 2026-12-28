@@ -1,75 +1,51 @@
-# 02 — Predict with Machine Learning (Customer Churn Prediction API)
+# Telecom Churn Shield — ML Predictor
 
-Summary and reproducible ML workflow extracted from [`1786943896-CUSTOMER_CHURN_PREDICTION_API.pdf`](1786943896-CUSTOMER_CHURN_PREDICTION_API.pdf).
-
-**Author:** Pranay Oberoi  
-**Original GitHub Repository:** [pranayoberoi006/Customer-Churn-API](https://github.com/pranayoberoi006/Customer-Churn-API)  
-**Assignment:** Saras Assignment — Machine Learning & API Development Project
-
----
-
-## Problem Statement
-
-Given a customer's demographic, service, contract, billing, and account information, predict whether the customer is likely to churn.
-
-The system produces two outputs:
-1. **Churn Probability** — estimated likelihood of churn (`0.0` to `1.0`).
-2. **Churn Prediction** — binary classification (`"Yes"` or `"No"`).
-
-## Dataset & Preprocessing
-
-- **Dataset referenced in PDF:** `gold_churn_data.csv` (Telco customer churn schema).
-- **Preprocessing steps:**
-  1. Remove identifier column `customerID`.
-  2. Convert `TotalCharges` to numeric format (coercing invalid/blank strings to `NaN`).
-  3. Encode target `Churn`: `Yes → 1`, `No → 0`.
-  4. Impute missing numerical features using **mean imputation** (`SimpleImputer(strategy="mean")`).
-  5. Encode categorical features with **One-Hot Encoding** (`OneHotEncoder(handle_unknown="ignore")`).
-  6. Persist the fitted preprocessing transformer as `transformer.pkl` using `joblib`.
-
-## Model & Hyperparameters
-
-- **Algorithm:** `RandomForestClassifier` (scikit-learn)
-- **Configuration (from PDF):**
-  - `n_estimators`: `300`
-  - `max_depth`: `8`
-  - `min_samples_leaf`: `5`
-  - `class_weight`: `"balanced"`
-  - `random_state`: `42`
-  - `n_jobs`: `-1` (parallel processing enabled)
-- **Evaluation Metrics:**
-  - **ROC-AUC** (`roc_auc_score`)
-  - **Classification Report** (precision, recall, F1-score, support)
-
-## Solution & API Architecture (Documented in PDF)
-
-```text
-Customer Data → Data Preprocessing → Feature Transformation (transformer.pkl)
-              → Random Forest Classifier (model.pkl)
-              → Churn Probability & Prediction → Flask REST API
-```
-
-| Endpoint | Method | Description |
-|---|---|---|
-| `/` | `GET` | Browser UI for manual single-customer prediction |
-| `/health` | `GET` | Service health check (`{"status": "ok"}`) |
-| `/predict` | `POST` | Accepts JSON `{"customer": {...}}` and returns `churn_probability` & `churn_prediction` |
-
-The original repository also includes `batch.py --input test_data/all_customers.csv` for bulk CSV scoring and execution logging (`logs/batch_log.txt`).
+**Module 02 — Predict with Machine Learning**  
+**Author:** Pranay Oberoi (`pranay.oberoi01@sarasai.org`)  
+**Roll No:** `2410998563` | **Section:** `5B` | **Department:** CSE — Specialization in AI & Future Technologies (AIFT)  
+**Program:** Saras AI Engineering Program (PBL External Evaluation)
 
 ---
 
-## Reproducing the ML Workflow
+## Overview
 
-[`churn_ml_workflow.py`](churn_ml_workflow.py) reproduces the complete preprocessing, training, evaluation, serialization, and batch-scoring workflow. If `gold_churn_data.csv` is not present locally, it automatically generates a realistic synthetic dataset matching the PDF schema.
+**Telecom Churn Shield** is an end-to-end customer churn prediction system combining a trained **Random Forest Classifier**, robust feature engineering, batch scoring, drift/performance monitoring, a **FastAPI** backend (`api/main.py`), and a standalone **Streamlit Community Cloud** web application (`streamlit_app.py`).
+
+The Streamlit app loads `model/churn_model.pkl` and `model/feature_columns.json` directly via relative paths (`Path(__file__).resolve().parent`) so it deploys cleanly without requiring a separate API server.
+
+---
+
+## Quick Start (Streamlit Cloud / Local)
 
 ```bash
+cd 02-Predict-with-Machine-Learning
 pip install -r requirements.txt
-python churn_ml_workflow.py
+streamlit run streamlit_app.py
 ```
 
-Outputs generated in `artifacts/`:
-- `model.pkl` — serialized Random Forest classifier
-- `transformer.pkl` — serialized `ColumnTransformer`
-- `metrics.json` — ROC-AUC, classification report, and run metadata
-- `batch_predictions.csv` — scored test-split predictions
+### Streamlit Community Cloud Settings
+- **Main file path:** `02-Predict-with-Machine-Learning/streamlit_app.py`
+- **Dependencies:** `02-Predict-with-Machine-Learning/requirements.txt`
+
+---
+
+## Folder Structure
+
+| Path | Description |
+|---|---|
+| [`streamlit_app.py`](streamlit_app.py) | Standalone Streamlit web app (Single Customer Predictor, Batch CSV Scoring, Feature Importance Insights). |
+| [`api/`](api/) | FastAPI REST service for programmatic real-time inference. |
+| [`batch/`](batch/) | Bulk CSV scoring pipeline (`batch_score.py`). |
+| [`data/`](data/) | Gold-layer churn dataset (`customer_churn_gold.csv`, 7,043 customer rows). |
+| [`model/`](model/) | Training script (`train_model.py`), serialized model (`churn_model.pkl`), and `feature_columns.json`. |
+| [`monitoring/`](monitoring/) | Monitoring script and prediction logs. |
+| [`docs/`](docs/) | Model maintenance plan (`MAINTENANCE_PLAN.md`). |
+| [`requirements.txt`](requirements.txt) | Python dependencies including `streamlit` and `plotly`. |
+
+---
+
+## Features
+
+- **Single Customer Predictor:** Interactive sliders/inputs for demographics, contract, tenure, billing, internet service, and add-on services with a real-time churn probability gauge and recommended retention action.
+- **Batch CSV Scoring:** Upload a customer CSV or score a 100-row sample directly from the built-in dataset with downloadable results.
+- **Model Insights:** Churn rate breakdown by contract type and top 10 Random Forest feature importances.

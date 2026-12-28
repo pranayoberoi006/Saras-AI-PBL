@@ -1,58 +1,64 @@
-# 04 — Data Pipelines (Databricks & Airflow): Real-Time Data Intelligence Platform
+# GeoPulse Quake–Weather Analytics
 
-An end-to-end **Medallion Architecture** data pipeline (`Bronze → Silver → Gold`) that pulls live market data from a public REST API, persists raw JSON, cleans and enriches records with **Pandas**, loads a **Star Schema** in **SQLite** (simulating a Databricks Lakehouse warehouse), outputs analytical tables/CSVs, and defines an **Apache Airflow DAG** for hourly orchestration.
+**Module 04 — Data Pipelines (Databricks & Airflow)**  
+**Author:** Pranay Oberoi (`pranay.oberoi01@sarasai.org`)  
+**Roll No:** `2410998563` | **Section:** `5B` | **Department:** CSE — Specialization in AI & Future Technologies (AIFT)  
+**Program:** Saras AI Engineering Program (PBL External Evaluation)
+
+---
+
+## Overview
+
+**GeoPulse Quake–Weather Analytics** is an end-to-end data engineering pipeline and interactive **Streamlit** analytics dashboard that ingests live **USGS Earthquake** GeoJSON feeds and enriches every event with **Open-Meteo Weather-at-Epicenter** observations.
+
+It supports both:
+- **Local Warehouse Mode:** Raw Landing Zone → 3NF Normalized SQLite (`src/load_raw.py`) → Analytical Star Schema (`src/transform_star.py`) → Interactive Dashboard (`dashboard.py`).
+- **Databricks Lakehouse Mode:** Delta Lake notebooks (`src/databricks/`) and job configuration (`resources/databricks_job.json`).
+
+---
+
+## Quick Start (Streamlit Cloud / Local)
+
+```bash
+cd 04-Data-Pipelines-Databricks-Airflow
+pip install -r requirements.txt
+streamlit run dashboard.py
+```
+
+*Note:* `dashboard.py` automatically builds `data/quake.db` from `landing_zone/` via `src/load_raw.py` and `src/transform_star.py` if the database file is not already present.
+
+### Streamlit Community Cloud Settings
+- **Main file path:** `04-Data-Pipelines-Databricks-Airflow/dashboard.py`
+- **Dependencies:** `04-Data-Pipelines-Databricks-Airflow/requirements.txt`
 
 ---
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    API["CoinGecko Public API\n(Live Market Data)"] --> B["Bronze Layer\ndata/raw/*.json"]
-    B --> S["Silver Layer\nPandas Clean & Enrich\ndata/silver/*.csv"]
-    S --> G["Gold Layer\nSQLite Star Schema\ndata/warehouse.db"]
-    G --> M["Analytical Marts\ndata/analytics/*.csv"]
-    G --> DQ["Data Quality Checks\nRow Counts & Integrity"]
-```
+![GeoPulse Architecture](docs/architecture.png)
 
-### Star Schema (`data/warehouse.db`)
+### Star Schema (`data/quake.db`)
 
-| Table | Type | Key Columns |
+| Table | Type | Description |
 |---|---|---|
-| `dim_asset` | Dimension | `asset_id` (PK), `symbol`, `name`, `first_seen_at` |
-| `dim_date` | Dimension | `date_key` (PK, `YYYYMMDDHH`), `full_date`, `year`, `month`, `day`, `hour`, `day_of_week` |
-| `fact_market_snapshot` | Fact | `snapshot_id` (PK), `asset_id` (FK), `date_key` (FK), `current_price_usd`, `market_cap_usd`, `total_volume_usd`, `price_change_pct_24h`, `high_24h_usd`, `low_24h_usd`, `market_cap_rank`, `intraday_range_pct`, `liquidity_ratio`, `momentum_tier`, `ingested_at` |
-
-### Analytical Marts (SQLite + CSV)
-
-- `mart_market_overview` (`data/analytics/mart_market_overview.csv`) — latest market cap, 24h volume, average change, top gainer/loser.
-- `mart_asset_performance` (`data/analytics/mart_asset_performance.csv`) — ranked assets with intraday volatility spread, liquidity ratio (`volume / market_cap`), and momentum tier (`Bearish`, `Neutral`, `Bullish`).
-- `mart_daily_summary` (`data/analytics/mart_daily_summary.csv`) — daily roll-ups of distinct assets, snapshot counts, and average volatility.
+| `fact_earthquake` | Fact | One row per latest-revised earthquake event with epicenter weather measurements. |
+| `dim_date` | Dimension | Calendar hierarchy (`date_key`, `full_date`, year, quarter, month, day, weekend flag). |
+| `dim_time_of_day` | Dimension | UTC hour (`0–23`) and `day_part` (Morning / Afternoon / Evening / Night). |
+| `dim_region` | Dimension | Geographic region names extracted from USGS event metadata. |
+| `dim_magnitude_class` | Dimension | Static seismic scale buckets (`Micro` → `Great`). |
+| `dim_weather_condition` | Dimension | WMO weather codes mapped to human-readable descriptions and categories. |
 
 ---
 
-## Files
+## Folder Structure
 
-| File | Description |
+| Path | Description |
 |---|---|
-| [`pipeline.py`](pipeline.py) | Standalone runnable ETL pipeline (Extract → Transform → Star Schema Load → Marts → DQ checks). Includes automatic offline fallback if the API is rate-limited. |
-| [`airflow_dag.py`](airflow_dag.py) | Apache Airflow DAG (`realtime_data_intelligence_platform`) orchestrating all 5 tasks hourly via XCom. |
-| [`requirements.txt`](requirements.txt) | Core Python dependencies (plus optional `pyspark` and `apache-airflow`). |
-
----
-
-## Quick Start
-
-### Run Locally (Python + Pandas + SQLite)
-```bash
-pip install -r requirements.txt
-python pipeline.py
-```
-
-### Deploy with Apache Airflow
-1. Copy `airflow_dag.py` and `pipeline.py` into `$AIRFLOW_HOME/dags/`.
-2. Start Airflow (`airflow standalone`) and enable `realtime_data_intelligence_platform`.
-3. Task flow:
-   ```text
-   extract_live_api >> transform_to_silver >> load_star_schema >> build_analytical_marts >> run_data_quality_checks
-   ```
+| [`dashboard.py`](dashboard.py) | Standalone Streamlit dashboard (**GeoPulse Quake–Weather Analytics**). |
+| [`src/`](src/) | Ingestion (`ingest.py`), 3NF loader (`load_raw.py`), Star Schema builder (`transform_star.py`), and Databricks notebooks (`src/databricks/`). |
+| [`sql/`](sql/) | SQL DDL and transformation scripts for SQLite and Databricks. |
+| [`resources/`](resources/) | Databricks job definition (`databricks_job.json`). |
+| [`landing_zone/`](landing_zone/) | Sample raw USGS GeoJSON and Open-Meteo weather JSON files. |
+| [`docs/`](docs/) | Architecture, 3NF ER, and Star Schema diagrams plus deduplication strategy docs. |
+| [`tests/`](tests/) | Automated unit tests (`test_ingest.py`, `test_pipeline.py`). |
+| [`requirements.txt`](requirements.txt) | Python dependencies including `streamlit`, `plotly`, and `pandas`. |
